@@ -1,0 +1,108 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PricingType {
+  FREE
+  PAID
+  FREEMIUM
+}
+
+enum ToolDraftStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+}
+
+model Tool {
+  id               String      @id @default(cuid())
+  slug             String      @unique
+  name             String
+  shortDescription String
+  fullDescription  String
+
+  pros String[]
+  cons String[]
+
+  pricingType  PricingType
+  pricingNotes String?
+
+  freePlanDetails Json?
+  usageGuide      Json
+
+  useCases String[]
+  tags     String[]
+
+  zebrappsRating Int
+
+  outboundUrl String
+  imageUrl    String?
+
+  published Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  views         ToolViewEvent[]
+  outboundClicks OutboundClickEvent[]
+  drafts        ToolDraft[]
+
+  @@index([published, createdAt])
+  @@index([pricingType, published])
+}
+
+model ToolDraft {
+  id        String         @id @default(cuid())
+  source    String
+  prompt    String
+  draftJson Json
+  status    ToolDraftStatus @default(DRAFT)
+
+  toolId String?
+  tool   Tool? @relation(fields: [toolId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([toolId])
+}
+
+model ToolViewEvent {
+  id        String   @id @default(cuid())
+  toolId    String
+  tool      Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  sessionId String?
+  createdAt DateTime @default(now())
+
+  @@index([toolId, createdAt])
+  @@index([createdAt])
+}
+
+model OutboundClickEvent {
+  id        String   @id @default(cuid())
+  toolId    String
+  tool      Tool     @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([toolId, createdAt])
+  @@index([createdAt])
+}
+
+model AdminAllowlistEmail {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
