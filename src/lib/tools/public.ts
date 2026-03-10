@@ -56,25 +56,6 @@ export async function getPublicTools(input: PublicToolsQuery) {
   const page = Math.max(input.page ?? 1, 1);
   const skip = (page - 1) * pageSize;
 
-  // #region agent log
-  fetch("http://127.0.0.1:7242/ingest/85ae6879-2551-4af4-8730-d4145fa01924", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      location: "src/lib/tools/public.ts:getPublicTools",
-      message: "Entering getPublicTools",
-      data: {
-        sort,
-        pricing: input.pricing ?? "all",
-        hasQuery: Boolean(qRaw),
-      },
-      runId: "initial",
-      hypothesisId: "H2",
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
   const where = {
     published: true,
     ...(pricingEnum ? { pricingType: pricingEnum } : {}),
@@ -123,24 +104,6 @@ export async function getPublicTools(input: PublicToolsQuery) {
         prisma.tool.count({ where }),
       ]);
     } catch (error) {
-      // #region agent log
-      fetch("http://127.0.0.1:7242/ingest/85ae6879-2551-4af4-8730-d4145fa01924", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          location: "src/lib/tools/public.ts:getPublicTools",
-          message: "Prisma error in recommended/newest branch",
-          data: {
-            sort,
-            errorName: (error as Error)?.name,
-            errorMessage: (error as Error)?.message?.slice(0, 200),
-          },
-          runId: "initial",
-          hypothesisId: "H3",
-          timestamp: Date.now(),
-        }),
-      }).catch(() => {});
-      // #endregion
       throw error;
     }
 
