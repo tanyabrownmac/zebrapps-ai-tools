@@ -75,6 +75,7 @@ Open `http://localhost:3000`.
    DATABASE_URL=postgresql://...
    DIRECT_URL=postgresql://...
    AUTH_SECRET=<generate with: openssl rand -base64 32>
+   NEXTAUTH_URL=https://your-app.vercel.app
    GOOGLE_CLIENT_ID=<from Google Cloud Console>
    GOOGLE_CLIENT_SECRET=<from Google Cloud Console>
    ADMIN_EMAILS=your-email@example.com
