@@ -13,6 +13,9 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   session: { strategy: "jwt" },
+  pages: {
+    error: "/auth/error",
+  },
   callbacks: {
     async signIn({ user }) {
       const email = user.email;

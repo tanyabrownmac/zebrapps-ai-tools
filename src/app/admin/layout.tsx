@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { LogoutButton } from "./logout-button";
+
 export default function AdminLayout({
   children,
 }: {
@@ -28,6 +30,8 @@ export default function AdminLayout({
             <Link href="/admin/ai-add" className="hover:text-foreground">
               AI add
             </Link>
+            <div className="h-4 w-px bg-border" />
+            <LogoutButton />
           </nav>
         </div>
       </header>
